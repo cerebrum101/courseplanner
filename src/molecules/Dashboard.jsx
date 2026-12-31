@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import courseDataJSON from '../data/courseData.json';
 import { findSuggestedCourses } from '../utils/findSuggestedCourses';
+import { filterCourses, emptyState, countLabel } from '../utils/filterCourses.mjs';
 import '../styles/index.css';
 
 function Card({ code, name, aliases, credits, isAdded, toggleButton }) {
@@ -53,26 +54,32 @@ export default function Dashboard({ addedCardsCodes, setAddedCardsCodes, showOnl
 
   const suggestedCourseCodes = useMemo(() => new Set(suggestedCourses.map((c) => c.courseCode)), [suggestedCourses]);
 
-  const filteredCards = courseDataJSON.coursesData
-    .filter((course) => {
-      if (!course.recent) return false;
-      if (showOnlySpring2027 && !course.AVAILABLE_SPRING_2027) return false;
-      if (showSuggestedOnly) return suggestedCourseCodes.has(course.courseCode);
-      const q = searchTerm.toLowerCase();
-      return course.aliases.some((a) => a.toLowerCase().includes(q)) ||
-             course.courseName.toLowerCase().includes(q);
-    })
-    .map((el) => (
-      <Card
-        key={el.courseCode}
-        code={el.courseCode}
-        name={el.courseName}
-        aliases={el.aliases}
-        credits={el.creditsECTS}
-        isAdded={addedCardsCodes.includes(el.courseCode)}
-        toggleButton={handleToggleCard}
-      />
-    ));
+  const visibleCourses = useMemo(
+    () => filterCourses(courseDataJSON.coursesData, {
+      term: showSuggestedOnly ? '' : searchTerm,
+      springOnly: showOnlySpring2027,
+      suggestedCodes: showSuggestedOnly ? suggestedCourseCodes : null,
+    }),
+    [searchTerm, showOnlySpring2027, showSuggestedOnly, suggestedCourseCodes],
+  );
+
+  const empty = emptyState({
+    term: showSuggestedOnly ? '' : searchTerm,
+    springOnly: showOnlySpring2027,
+    suggestions: showSuggestedOnly,
+  });
+
+  const filteredCards = visibleCourses.map((el) => (
+    <Card
+      key={el.courseCode}
+      code={el.courseCode}
+      name={el.courseName}
+      aliases={el.aliases}
+      credits={el.creditsECTS}
+      isAdded={addedCardsCodes.includes(el.courseCode)}
+      toggleButton={handleToggleCard}
+    />
+  ));
 
   return (
     <>
@@ -105,10 +112,23 @@ export default function Dashboard({ addedCardsCodes, setAddedCardsCodes, showOnl
             onChange={(e) => setSearchTerm(e.target.value)}
             value={searchTerm}
             id="course-search"
+            aria-label="Search courses by code or name"
             placeholder="Course name or code"
             disabled={showSuggestedOnly}
             className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:outline-none disabled:opacity-50"
           />
+          {showSuggestedOnly ? (
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              Search is off while suggestions are shown. Stop showing suggestions to search again.
+            </p>
+          ) : searchTerm.trim() && visibleCourses.length > 0 ? (
+            <button
+              onClick={() => setSearchTerm('')}
+              className="self-start text-xs text-blue-600 dark:text-blue-400 hover:underline"
+            >
+              Clear search
+            </button>
+          ) : null}
 
           <button
             onClick={toggleSuggestedFilter}
@@ -118,7 +138,27 @@ export default function Dashboard({ addedCardsCodes, setAddedCardsCodes, showOnl
           </button>
 
           <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar">
-            {filteredCards}
+            <p className="mb-2 text-xs text-gray-500 dark:text-gray-400" aria-live="polite">
+              {countLabel(visibleCourses.length, {
+                term: showSuggestedOnly ? '' : searchTerm,
+                suggestions: showSuggestedOnly,
+              })}
+              {showOnlySpring2027 ? ' · Spring 2027 only' : ''}
+            </p>
+            {visibleCourses.length === 0 ? (
+              <div className="rounded-lg border border-dashed border-gray-300 dark:border-gray-600 px-4 py-6 text-center">
+                <p className="text-sm font-medium text-gray-800 dark:text-gray-100">{empty.title}</p>
+                <p className="mt-1 text-xs leading-relaxed text-gray-500 dark:text-gray-400">{empty.hint}</p>
+                {empty.action === 'Clear search' && (
+                  <button
+                    onClick={() => setSearchTerm('')}
+                    className="mt-3 px-3 py-1.5 text-xs font-medium rounded bg-blue-500 hover:bg-blue-600 text-white"
+                  >
+                    {empty.action}
+                  </button>
+                )}
+              </div>
+            ) : filteredCards}
           </div>
         </div>
       </div>
