@@ -76,3 +76,10 @@ body,
   }
 }
 
+/* The course dashboard is a fixed overlay on the right. On desktop the canvas
+   gives up exactly the width the panel takes, so fitView cannot place a card
+   underneath it; on phones the panel is full width and the canvas is behind it
+   by design, which is why the rule stops at the md breakpoint. */
+@media (min-width: 768px) {
+  .canvas-beside-panel { margin-right: max(25%, 300px); }
+}
