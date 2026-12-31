@@ -17,7 +17,7 @@ const CourseNode = memo(({ data }) => {
   }
 
   return (
-    <div className="border bg-white shadow-md rounded-md p-4 text-center relative min-w-[150px]"
+    <div className="border bg-white shadow-md rounded-md p-4 pr-8 text-center relative w-[260px] max-w-[260px] break-words"
 
     onClick={handleClick}
     >
@@ -26,7 +26,7 @@ const CourseNode = memo(({ data }) => {
           type="button"
           aria-label={`Remove ${data.name || data.label}`}
           title="Remove from plan"
-          className="absolute -top-2 -right-2 h-5 w-5 rounded-full bg-red-500 text-white text-xs leading-none shadow hover:bg-red-600"
+          className="absolute top-1 right-1 h-5 w-5 rounded-full bg-red-500 text-white text-xs leading-none shadow hover:bg-red-600"
           onClick={(e) => { e.stopPropagation(); data.onRemove(data.label); }}
         >
           ×
