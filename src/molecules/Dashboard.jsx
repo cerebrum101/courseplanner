@@ -96,7 +96,7 @@ export default function Dashboard({ addedCardsCodes, setAddedCardsCodes, showOnl
       <div className={`fixed top-0 right-0 h-full bg-gray-50 dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700 shadow-xl transition-all duration-300 z-20 flex flex-col ${
         isOpen ? 'w-full sm:w-[min(85vw,360px)] md:w-1/4 md:min-w-[300px]' : 'w-0 overflow-hidden'
       }`}>
-        <div className="p-3 sm:p-4 flex flex-col gap-3 h-full min-w-0">
+        <div className="py-3 pr-3 pl-12 sm:p-4 flex flex-col gap-3 h-full min-w-0">
           <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">Course Dashboard</h2>
           
           <div className="flex items-center justify-between bg-gray-100 dark:bg-gray-800 p-2 rounded-lg">
@@ -147,8 +147,8 @@ export default function Dashboard({ addedCardsCodes, setAddedCardsCodes, showOnl
             </p>
             {visibleCourses.length === 0 ? (
               <div className="rounded-lg border border-dashed border-gray-300 dark:border-gray-600 px-4 py-6 text-center">
-                <p className="text-sm font-medium text-gray-800 dark:text-gray-100">{empty.title}</p>
-                <p className="mt-1 text-xs leading-relaxed text-gray-500 dark:text-gray-400">{empty.hint}</p>
+                <p className="text-sm font-medium text-gray-800 dark:text-gray-100 break-words">{empty.title}</p>
+                <p className="mt-1 text-xs leading-relaxed text-gray-500 dark:text-gray-400 break-words">{empty.hint}</p>
                 {empty.action === 'Clear search' && (
                   <button
                     onClick={() => setSearchTerm('')}
