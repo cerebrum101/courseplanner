@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filterCourses, emptyState, countLabel, matchesTerm } from '../src/utils/filterCourses.mjs';
+import { filterCourses, emptyState, countLabel, matchesTerm, shortTerm, TERM_IN_TITLE } from '../src/utils/filterCourses.mjs';
 
 const course = (over = {}) => ({
   courseCode: 'MATH 162', courseName: 'Calculus II', aliases: ['MATH 162', 'MATH162'],
@@ -63,4 +63,17 @@ test('the count label follows the mode', () => {
   assert.equal(countLabel(1), '1 course');
   assert.equal(countLabel(12, { term: 'math' }), '12 matches');
   assert.equal(countLabel(3, { suggestions: true }), '3 suggested courses');
+});
+
+test('a very long term is cut before it can break the layout', () => {
+  const long = 'quantum'.repeat(12);
+  const state = emptyState({ term: long });
+  const shown = state.title.slice(state.title.indexOf('“') + 1, state.title.lastIndexOf('”'));
+  assert.equal(shown.length, TERM_IN_TITLE + 1); // the cut plus the ellipsis
+  assert.ok(shown.endsWith('…'));
+  assert.ok(state.title.length < 80);
+});
+
+test('a short term is shown whole', () => {
+  assert.equal(shortTerm('  zzzzz  '), 'zzzzz');
 });
