@@ -44,6 +44,7 @@ export default function UserPlanPage() {
   const [edges, setEdges, onEdgesChange] = useEdgesState<any>([]);
   const [currCourse, setCurrCourse] = useState<string>('');
   const [colorMode, setColorMode] = useState<ColorMode>('light');
+  const [flow, setFlow] = useState<any>(null);
   
   // ONLY Spring 2027
   const [showOnlySpring2027, setShowOnlySpring2027] = useState(false);
@@ -51,6 +52,17 @@ export default function UserPlanPage() {
   // LIFTED STATE: Parent controls BOTH dashboards to slide UI correctly
   const [isLeftOpen, setIsLeftOpen] = useState(false);
   const [isRightOpen, setIsRightOpen] = useState(true);
+
+  // Opening or closing a panel changes the canvas width, and React Flow keeps
+  // the viewport transform it computed at the old width, which leaves cards
+  // under the panel. Re-fit once the slide has finished.
+  useEffect(() => {
+    if (!flow) return;
+    const timer = setTimeout(() => {
+      flow.fitView({ padding: 0.15, duration: 200 });
+    }, 420);
+    return () => clearTimeout(timer);
+  }, [isRightOpen, isLeftOpen, flow, addedCardsCodes.length]);
 
   useEffect(() => {
     if (colorMode === 'dark') {
@@ -121,7 +133,11 @@ export default function UserPlanPage() {
 
   return (
     <div className="flex h-[100dvh] w-full overflow-hidden bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
-      <div className="flex-1 relative h-full min-w-0">
+      {/* The dashboard is a fixed overlay, so without this the canvas keeps its
+          full width and fitView fits cards underneath the panel. */}
+      <div className={`flex-1 relative h-full min-w-0 transition-all duration-300 ${
+        isRightOpen ? 'canvas-beside-panel' : ''
+      }`}>
         <ReactFlow
           className="w-full h-full touch-pan-x touch-pan-y"
           nodes={nodes}
@@ -131,6 +147,7 @@ export default function UserPlanPage() {
           onConnect={onConnect}
           nodeTypes={nodeTypes}
           deleteKeyCode={['Delete', 'Backspace']}
+          onInit={setFlow}
           fitView
         >
           <Background />
