@@ -31,6 +31,14 @@ export const filterCourses = (courses, { term = '', springOnly = false, suggeste
  * show. `springOnly` and `term` are named in the copy when they are the reason
  * the list is empty, so the user knows which switch to flip.
  */
+export const TERM_IN_TITLE = 40;
+
+/** The term as it can appear in a sentence: trimmed, and cut before it wrecks the layout. */
+export const shortTerm = (term, limit = TERM_IN_TITLE) => {
+  const q = term.trim();
+  return q.length > limit ? `${q.slice(0, limit)}…` : q;
+};
+
 export const emptyState = ({ term = '', springOnly = false, suggestions = false } = {}) => {
   if (suggestions) {
     return {
@@ -41,7 +49,7 @@ export const emptyState = ({ term = '', springOnly = false, suggestions = false 
       action: null,
     };
   }
-  const q = term.trim();
+  const q = shortTerm(term);
   if (q) {
     return {
       title: `No course matches “${q}”`,
