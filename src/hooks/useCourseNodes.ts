@@ -8,11 +8,14 @@ export const useCourseNodes = (
   nodes: CourseNode[],
   courseMap: Map<string, any>,
   handleNodeClick: (nodeId: string) => void,
+  handleRemove: (code: string) => void,
   setNodes: (nodes: CourseNode[] | ((nodes: CourseNode[]) => CourseNode[])) => void,
   setEdges: (edges: any[]) => void
 ) => {
   const handleNodeClickRef = useRef(handleNodeClick);
   handleNodeClickRef.current = handleNodeClick;
+  const handleRemoveRef = useRef(handleRemove);
+  handleRemoveRef.current = handleRemove;
   // Handle saving the current flow state
   const handleSave = () => {
     saveFlow(nodes, []);
@@ -48,6 +51,7 @@ export const useCourseNodes = (
               label: code,
               name: courseName,
               onNodeClick: handleNodeClickRef.current,
+              onRemove: handleRemoveRef.current,
             },
             type: 'Course',
             targetPosition: 'top',
@@ -68,6 +72,7 @@ export const useCourseNodes = (
             label: code,
             name: courseName,
             onNodeClick: handleNodeClickRef.current,
+              onRemove: handleRemoveRef.current,
           },
           draggable: true,
           type: 'Course',
