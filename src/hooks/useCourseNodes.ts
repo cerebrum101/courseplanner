@@ -58,15 +58,19 @@ export const useCourseNodes = (
           } as CourseNode;
         }
 
-        const lastNode = currentNodes[currentNodes.length - 1];
-        const newX = lastNode?.position.x || 0;
-        const newY = lastNode?.position.y || 0;
+        // Place by the course's position in the plan, not relative to whatever
+        // node happens to be last: a card is ~260px wide, so the old +100 offset
+        // dropped every new course on top of the previous one, and dragging the
+        // last card moved the next one with it.
+        const index = Math.max(0, addedCardsCodes.indexOf(code));
+        const column = index % 4;
+        const row = Math.floor(index / 4);
 
         return {
           id: code,
           position: {
-            x: newX + 100,
-            y: newY,
+            x: column * 300,
+            y: row * 230,
           },
           data: {
             label: code,
