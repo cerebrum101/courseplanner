@@ -21,6 +21,17 @@ const CourseNode = memo(({ data }) => {
 
     onClick={handleClick}
     >
+      {data.onRemove && (
+        <button
+          type="button"
+          aria-label={`Remove ${data.name || data.label}`}
+          title="Remove from plan"
+          className="absolute -top-2 -right-2 h-5 w-5 rounded-full bg-red-500 text-white text-xs leading-none shadow hover:bg-red-600"
+          onClick={(e) => { e.stopPropagation(); data.onRemove(data.label); }}
+        >
+          ×
+        </button>
+      )}
       {/* Top Handle (Target only) */}
       <Handle 
         type="target" 
