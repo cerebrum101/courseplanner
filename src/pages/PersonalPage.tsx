@@ -67,6 +67,9 @@ export default function UserPlanPage() {
   const courseMap = useCourseMap();
   const reverseDependencyMap = useReverseDependencyMap();
   const handleNodeClick = useNodeClick(currCourse, setCurrCourse, setIsLeftOpen);
+  const handleRemoveNode = useCallback((code: string) => {
+    setAddedCardsCodes((prev: string[]) => prev.filter((c: string) => c !== code));
+  }, []);
 
   const handleNodesChange = useCallback((changes: any[]) => {
     onNodesChange(changes);
@@ -93,7 +96,7 @@ export default function UserPlanPage() {
     [setEdges]
   );
 
-  useCourseNodes(addedCardsCodes, nodes, courseMap, handleNodeClick, setNodes, setEdges);
+  useCourseNodes(addedCardsCodes, nodes, courseMap, handleNodeClick, handleRemoveNode, setNodes, setEdges);
   useCourseEdges(addedCardsCodes, courseMap, setEdges, setNodes);
 
   const handleSaveClick = () => { saveFlow(nodes, edges); };
@@ -127,6 +130,7 @@ export default function UserPlanPage() {
           onEdgesChange={onEdgesChange}
           onConnect={onConnect}
           nodeTypes={nodeTypes}
+          deleteKeyCode={['Delete', 'Backspace']}
           fitView
         >
           <Background />
